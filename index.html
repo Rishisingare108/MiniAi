@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Culinary Vision AI - Ingredient Detector & Recipe Recommender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="Style.css">
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Main Container -->
+    <div class="container mx-auto p-4 md:p-8 max-w-6xl">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="font-serif text-4xl md:text-6xl font-bold text-slate-900">What's In My <span class="text-sky-500">Fridge</span></h1>
+            <p class="mt-2 text-lg text-slate-600">Upload a photo of your ingredients, and let AI work its magic!</p>
+        </header>
+
+        <main class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Left Column: Image Upload & Preview -->
+                <div class="flex flex-col items-center">
+                    <h2 class="text-2xl font-bold mb-4 text-slate-700">1. Upload Your Image</h2>
+                    
+                    <!-- File Drop Zone -->
+                    <div id="drop-zone" class="drop-zone w-full p-6 text-center cursor-pointer bg-slate-100 hover:bg-slate-200">
+                        <input type="file" id="file-input" class="drop-zone__input" accept="image/*">
+                        <div class="flex flex-col items-center justify-center space-y-2 text-slate-500">
+                            <svg class="w-12 h-12" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l-3 3m3-3l3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                            </svg>
+                            <p class="font-semibold">Drag & drop an image here</p>
+                            <p class="text-sm">or <span class="text-sky-500 font-medium">click to select a file</span></p>
+                            <p class="text-xs text-slate-400 mt-2">PNG, JPG, WEBP up to 10MB</p>
+                        </div>
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div id="image-preview-container" class="mt-4 w-full hidden">
+                        <p class="font-semibold mb-2 text-slate-600">Image Preview:</p>
+                        <img id="image-preview" src="#" alt="Image Preview" class="max-w-full h-auto rounded-lg shadow-md mx-auto"/>
+                    </div>
+
+                    <!-- Analyze Button -->
+                    <button id="analyze-button" class="mt-6 w-full bg-sky-500 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-sky-600 disabled:bg-slate-300 disabled:cursor-not-allowed transition-all transform hover:scale-105" disabled>
+                        Detect Ingredients & Get Recipes
+                    </button>
+                </div>
+
+                <!-- Right Column: Results -->
+                <div class="flex flex-col">
+                    <h2 class="text-2xl font-bold mb-4 text-slate-700">2. Get Your Results</h2>
+                    <div id="results-container" class="bg-slate-100 p-6 rounded-lg h-full flex items-center justify-center">
+                        <!-- Initial State Message -->
+                        <div id="initial-message" class="text-center text-slate-500">
+                            <svg class="w-16 h-16 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                            <p>Your results will appear here...</p>
+                        </div>
+                        
+                        <!-- Loading State -->
+                        <div id="loading-spinner" class="hidden text-center text-slate-500">
+                            <div class="spinner mx-auto"></div>
+                            <p class="mt-3 font-medium">Analyzing your image... This may take a moment.</p>
+                        </div>
+                        
+                        <!-- Error Message -->
+                        <div id="error-message" class="hidden text-center text-red-500 bg-red-100 p-4 rounded-lg">
+                            <p class="font-bold">Oops! Something went wrong.</p>
+                            <p id="error-text" class="text-sm">Could not analyze the image. Please try again.</p>
+                        </div>
+
+                        <!-- Results Display -->
+                        <div id="results-content" class="hidden w-full space-y-6">
+                            <!-- Detected Ingredients Section -->
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-800 mb-3 border-b-2 border-sky-200 pb-2">Detected Ingredients</h3>
+                                <div id="ingredients-list" class="flex flex-wrap gap-2">
+                                    <!-- Ingredients will be dynamically inserted here -->
+                                </div>
+                            </div>
+                            <!-- Recipe Suggestions Section -->
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-800 mb-3 border-b-2 border-sky-200 pb-2">Recipe Suggestions</h3>
+                                <div id="recipes-list" class="space-y-4">
+                                    <!-- Recipe cards will be dynamically inserted here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center mt-8 text-slate-500 text-sm">
+            <p>Powered by Google's Gemini API. Designed for you.</p>
+        </footer>
+
+    </div>
+    <script src="script.js"></script>
+    
+</body>
+</html>
+
